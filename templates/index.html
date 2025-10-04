@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF 도면 치수 추출기</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📐 PDF 도면 치수 추출기</h1>
+            <p class="subtitle">Google Cloud Document AI를 활용한 자동 치수 추출</p>
+            {% if use_mock %}
+            <div class="alert alert-info">
+                ⚠️ 현재 <strong>테스트 모드</strong>로 실행 중입니다. 실제 Document AI를 사용하려면 .env 파일을 설정하세요.
+            </div>
+            {% endif %}
+        </header>
+
+        <main>
+            <!-- 업로드 섹션 -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h2>PDF 파일을 여기에 드래그하거나 클릭하여 선택하세요</h2>
+                    <p>최대 파일 크기: 50MB</p>
+                    <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+                </div>
+
+                <div class="options">
+                    <label>
+                        <input type="checkbox" id="includeValidation" checked>
+                        검증용 OCR 원본 데이터 포함
+                    </label>
+                </div>
+            </section>
+
+            <!-- 진행 상태 -->
+            <section class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text" id="progressText">업로드 중...</p>
+            </section>
+
+            <!-- 결과 섹션 -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <h2>✅ 처리 완료</h2>
+
+                <!-- 요약 정보 -->
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="summary-label">총 치수</div>
+                        <div class="summary-value" id="totalItems">-</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">공차 포함</div>
+                        <div class="summary-value" id="toleranceItems">-</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">ISO 끼워맞춤</div>
+                        <div class="summary-value" id="fitItems">-</div>
+                    </div>
+                </div>
+
+                <!-- 다운로드 버튼 -->
+                <div class="download-area">
+                    <button class="btn btn-primary btn-large" id="downloadBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        엑셀 파일 다운로드
+                    </button>
+                </div>
+
+                <!-- 미리보기 -->
+                <div class="preview-section">
+                    <h3>데이터 미리보기 (처음 10개)</h3>
+                    <div class="table-container">
+                        <table id="previewTable">
+                            <thead>
+                                <tr>
+                                    <th>번호</th>
+                                    <th>넘버링</th>
+                                    <th>치수</th>
+                                    <th>공차</th>
+                                    <th>끼워맞춤</th>
+                                    <th>유형</th>
+                                    <th>기호</th>
+                                    <th>원문</th>
+                                </tr>
+                            </thead>
+                            <tbody id="previewBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 다시 처리 -->
+                <div class="actions">
+                    <button class="btn btn-secondary" id="resetBtn">다른 파일 처리하기</button>
+                </div>
+            </section>
+
+            <!-- 에러 메시지 -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="alert alert-error">
+                    <h3>⚠️ 오류 발생</h3>
+                    <p id="errorMessage"></p>
+                </div>
+                <button class="btn btn-secondary" id="errorResetBtn">다시 시도</button>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                Powered by Google Cloud Document AI |
+                <a href="https://cloud.google.com/document-ai" target="_blank">문서 보기</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
